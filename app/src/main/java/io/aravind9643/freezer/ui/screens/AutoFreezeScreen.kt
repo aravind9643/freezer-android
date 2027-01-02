@@ -32,9 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import io.aravind9643.freezer.data.Settings
-import io.aravind9643.freezer.ui.components.Group
-import io.aravind9643.freezer.ui.components.Page
-import io.aravind9643.core.ui.components.ActionRow
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.freezer.ui.components.PageColumn
+import io.aravind9643.core.ui.components.CorePage
+import io.aravind9643.core.ui.components.NoticeCard
+import io.aravind9643.core.ui.components.NoticeTone
 import io.aravind9643.core.ui.components.SwitchRow
 import io.aravind9643.core.ui.motion.Appear
 
@@ -53,12 +55,12 @@ fun AutoFreezeScreen(settings: Settings, onBack: () -> Unit, onChange: ((Setting
         battery = context.batteryUnrestricted()
     }
 
-    Page("Auto-freeze", onBack) {
+    CorePage("Auto-freeze", onBack) { padding -> PageColumn(padding) {
         Spacer(Modifier.height(16.dp))
         MainSwitch(settings.autoFreeze) { on -> onChange { it.copy(autoFreeze = on) } }
 
         Appear(Unit.takeIf { settings.autoFreeze }) { Column {
-            Group("Wait after the screen turns off") {
+            SettingsGroup("Wait after the screen turns off") {
                 Surface(
                     Modifier.fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surfaceContainer,
                 ) {
@@ -72,7 +74,7 @@ fun AutoFreezeScreen(settings: Settings, onBack: () -> Unit, onChange: ((Setting
                     }
                 }
             }
-            Group("Don't freeze") {
+            SettingsGroup("Don't freeze") {
                 SwitchRow(Icons.Rounded.BatteryChargingFull, "While charging", settings.skipCharging, 0, 3) { on ->
                     onChange { it.copy(skipCharging = on) }
                 }
@@ -91,14 +93,17 @@ fun AutoFreezeScreen(settings: Settings, onBack: () -> Unit, onChange: ((Setting
                     if (on && !usage) context.tryStart(Intent(SystemSettings.ACTION_USAGE_ACCESS_SETTINGS))
                 }
             }
-            if (!battery) Group("Reliability") {
-                ActionRow(
-                    Icons.Rounded.BatterySaver, "Let Freezer keep running", 0, 1,
-                    subtitle = "Android may stop auto-freeze to save battery. Set Freezer to unrestricted or not optimized.",
-                ) { context.tryStart(Intent(SystemSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            if (!battery) {
+                Spacer(Modifier.height(24.dp))
+                NoticeCard(
+                    Icons.Rounded.BatterySaver, "Let Freezer keep running",
+                    "Android may stop auto-freeze to save battery. Set Freezer to unrestricted or not optimized.",
+                    tone = NoticeTone.Warning,
+                    action = "Battery settings" to { context.tryStart(Intent(SystemSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) },
+                )
             }
         } }
-    }
+    } }
 }
 
 @Composable

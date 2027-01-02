@@ -42,8 +42,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.aravind9643.freezer.model.Access
-import io.aravind9643.freezer.ui.components.Emblem
-import io.aravind9643.freezer.ui.components.Page
+import io.aravind9643.core.ui.intro.Emblem
+import io.aravind9643.freezer.ui.components.PageColumn
+import io.aravind9643.core.ui.components.CorePage
 import io.aravind9643.freezer.utils.ShizukuUtils
 import kotlinx.coroutines.launch
 
@@ -54,7 +55,7 @@ private const val OWNER_COMMAND =
 fun AccessScreen(access: Access?, onBack: () -> Unit, onGrantShizuku: () -> Unit, onRecheck: () -> Unit) {
     val context = LocalContext.current
     val state = access ?: Access()
-    Page("Access", onBack, state.mode?.let { "Working through ${it.label}" } ?: "Set up one of these") {
+    CorePage("Access", onBack, subtitle = state.mode?.let { "Working through ${it.label}" } ?: "Set up one of these") { padding -> PageColumn(padding) {
         Spacer(Modifier.height(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Method(
@@ -88,7 +89,7 @@ fun AccessScreen(access: Access?, onBack: () -> Unit, onGrantShizuku: () -> Unit
             Spacer(Modifier.size(8.dp))
             Text("Check again")
         }
-    }
+    } }
 }
 
 @Composable
@@ -110,6 +111,7 @@ private fun Method(
                 Emblem(
                     if (active) Icons.Rounded.Check else icon,
                     MaterialShapes.Cookie6Sided.toShape(),
+                    56.dp,
                     container = if (active) scheme.primary else scheme.secondaryContainer,
                     content = if (active) scheme.onPrimary else scheme.onSecondaryContainer,
                 )

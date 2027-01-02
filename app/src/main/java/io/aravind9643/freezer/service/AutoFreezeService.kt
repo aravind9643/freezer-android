@@ -1,6 +1,5 @@
 package io.aravind9643.freezer.service
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -18,6 +17,8 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import io.aravind9643.core.format.countOf
+import io.aravind9643.core.ui.notify.ensureChannel
 import io.aravind9643.freezer.MainActivity
 import io.aravind9643.freezer.R
 import io.aravind9643.freezer.ShortcutActivity
@@ -73,7 +74,7 @@ class AutoFreezeService : Service() {
             val message = when {
                 failed > 0 -> "$verb $done, $failed didn't work. Check Freezer's access."
                 done == 0 -> nothing
-                else -> "$verb $done ${if (done == 1) "app" else "apps"}"
+                else -> "$verb ${countOf(done, "app")}"
             }
             Toast.makeText(this@AutoFreezeService, message, Toast.LENGTH_SHORT).show()
             batches--
@@ -114,12 +115,7 @@ class AutoFreezeService : Service() {
             ?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
 
     private fun showNotification() {
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Auto-freeze", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while Freezer waits for the screen to turn off"
-                setShowBadge(false)
-            },
-        )
+        ensureChannel(this, CHANNEL, "Auto-freeze", NotificationManager.IMPORTANCE_LOW, "Shown while Freezer waits for the screen to turn off")
         val auto = store.settings.value.autoFreeze
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setContentTitle(if (auto) "Auto-freeze is on" else "Updating your apps")
@@ -143,6 +139,7 @@ class AutoFreezeService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        // Stored by Android since the first release, so it keeps its old-style name and the person's choices for it.
         private const val CHANNEL = "AutoFreezeServiceChannel"
 
         /** Starts or stops the service to match the auto-freeze setting. */

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -42,7 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.aravind9643.freezer.data.isCritical
 import io.aravind9643.freezer.model.AppInfo
-import io.aravind9643.freezer.ui.components.AppIcon
+import io.aravind9643.freezer.ui.components.FrostIcon
 import io.aravind9643.core.ui.components.ConfirmDialog
 import io.aravind9643.core.ui.components.CoreTopBar
 import io.aravind9643.core.ui.components.EmptyState
@@ -107,7 +108,7 @@ fun AddAppsScreen(candidates: List<AppInfo>?, onBack: () -> Unit, onAdd: (Set<St
                         checked = checked,
                         onCheckedChange = { chosen = if (it) chosen + app.packageName else chosen - app.packageName },
                         shapes = ListItemDefaults.segmentedShapes(index, shown.size),
-                        leadingContent = { AppIcon(app, size = 40.dp) },
+                        leadingContent = { FrostIcon(app, size = 40.dp) },
                         trailingContent = { Checkbox(checked, null) },
                         supportingContent = {
                             Text(
@@ -132,6 +133,7 @@ fun AddAppsScreen(candidates: List<AppInfo>?, onBack: () -> Unit, onAdd: (Set<St
         val names = candidates.orEmpty().filter { it.packageName in chosen && isCritical(it.packageName) }.joinToString { it.label }
         ConfirmDialog(
             "Freeze system apps?", "Your phone may stop working properly without $names.", "Freeze anyway", { confirm = false },
+            icon = Icons.Rounded.Warning, destructive = true,
         ) { onAdd(chosen.toSet()) }
     }
 }

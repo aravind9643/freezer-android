@@ -34,7 +34,9 @@ import io.aravind9643.core.ui.motion.Motion
 import io.aravind9643.core.ui.theme.LocalReduceMotion
 import io.aravind9643.core.ui.theme.ThemeStore
 import io.aravind9643.core.update.AppUpdater
+import io.aravind9643.core.update.UpdateCard
 import io.aravind9643.core.update.UpdateDialog
+import io.aravind9643.core.lock.AppLock
 
 private object Route {
     const val WELCOME = "welcome"
@@ -48,7 +50,7 @@ private object Route {
 }
 
 @Composable
-fun FreezerApp(viewModel: FreezerViewModel, themeStore: ThemeStore, updater: AppUpdater, onWelcomeDone: () -> Unit) {
+fun FreezerApp(viewModel: FreezerViewModel, themeStore: ThemeStore, updater: AppUpdater, lock: AppLock, onWelcomeDone: () -> Unit) {
     val nav = rememberNavController()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -104,7 +106,7 @@ fun FreezerApp(viewModel: FreezerViewModel, themeStore: ThemeStore, updater: App
                             access = toAccess,
                             settings = { go(Route.SETTINGS) },
                         ),
-                    )
+                    ) { UpdateCard(updater, update) }
                 }
                 composable(Route.ADD) {
                     LaunchedEffect(Unit) { viewModel.loadCandidates() }
@@ -133,7 +135,7 @@ fun FreezerApp(viewModel: FreezerViewModel, themeStore: ThemeStore, updater: App
                             uninstall = viewModel::uninstallFreezer,
                         ),
                         theme, { new -> themeStore.update { new } },
-                        updater, update,
+                        updater, update, lock,
                     )
                 }
                 composable(Route.AUTO_FREEZE) { AutoFreezeScreen(settings, back, viewModel::update) }

@@ -21,8 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import io.aravind9643.freezer.ui.components.Group
-import io.aravind9643.freezer.ui.components.Page
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.freezer.ui.components.PageColumn
+import io.aravind9643.core.ui.components.CorePage
 import io.aravind9643.core.ui.motion.Appear
 import io.aravind9643.core.ui.motion.IconSwap
 
@@ -46,13 +47,13 @@ private val QUESTIONS = listOf(
 @Composable
 fun HelpScreen(onBack: () -> Unit) {
     var open by rememberSaveable { mutableIntStateOf(0) }
-    Page("Help", onBack) {
-        Group {
+    CorePage("Help", onBack) { padding -> PageColumn(padding) {
+        SettingsGroup(null) {
             QUESTIONS.forEachIndexed { index, (question, answer) ->
                 Question(index, question, answer, index == open) { open = if (open == index) -1 else index }
             }
         }
-    }
+    } }
 }
 
 @Composable

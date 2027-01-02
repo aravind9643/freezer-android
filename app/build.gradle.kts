@@ -41,6 +41,8 @@ kotlin {
 dependencies {
     implementation(core.core.ui)
     implementation(core.core.update)
+    implementation(core.core.format)
+    implementation(core.core.lock)
     implementation(core.androidx.core.ktx)
     implementation(core.androidx.core.splashscreen)
     implementation(core.androidx.activity.compose)

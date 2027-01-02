@@ -21,15 +21,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import io.aravind9643.freezer.BuildConfig
 import io.aravind9643.freezer.data.Settings
-import io.aravind9643.freezer.ui.components.Group
-import io.aravind9643.freezer.ui.components.Page
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.freezer.ui.components.PageColumn
+import io.aravind9643.core.ui.components.CorePage
 import io.aravind9643.freezer.viewmodel.FreezerState
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.AppearanceSection
 import io.aravind9643.core.ui.components.ConfirmDialog
 import io.aravind9643.core.ui.theme.ThemeSettings
+import io.aravind9643.core.lock.AppLock
+import io.aravind9643.core.lock.LockRow
+import io.aravind9643.core.ui.intro.TutorialRow
 import io.aravind9643.core.update.AppUpdater
 import io.aravind9643.core.update.UpdateRow
 import io.aravind9643.core.update.UpdateState
@@ -39,6 +44,7 @@ class SettingsActions(
     val autoFreeze: () -> Unit = {},
     val shortcuts: () -> Unit = {},
     val help: () -> Unit = {},
+    val tour: () -> Unit = {},
     val backup: (Uri) -> Unit = {},
     val restore: (Uri) -> Unit = {},
     val defrostAll: () -> Unit = {},
@@ -46,10 +52,10 @@ class SettingsActions(
     val uninstall: () -> Unit = {},
 )
 
-private enum class Ask(val title: String, val text: String, val yes: String) {
-    Defrost("Defrost every app?", "They can run in the background again until they're frozen. Useful before updating them.", "Defrost all"),
-    Remove("Empty Freezer?", "Every app is defrosted and taken off the list. The apps stay installed.", "Remove all"),
-    Uninstall("Uninstall Freezer?", "Every app is defrosted first, so nothing gets stuck.", "Uninstall"),
+private enum class Ask(val title: String, val text: String, val yes: String, val icon: ImageVector, val destructive: Boolean = false) {
+    Defrost("Defrost every app?", "They can run in the background again until they're frozen. Useful before updating them.", "Defrost all", Icons.Rounded.WbSunny),
+    Remove("Empty Freezer?", "Every app is defrosted and taken off the list. The apps stay installed.", "Remove all", Icons.Rounded.RemoveCircleOutline),
+    Uninstall("Uninstall Freezer?", "Every app is defrosted first, so nothing gets stuck.", "Uninstall", Icons.Rounded.DeleteOutline, destructive = true),
 }
 
 @Composable
@@ -62,13 +68,14 @@ fun SettingsScreen(
     onTheme: (ThemeSettings) -> Unit = {},
     updater: AppUpdater? = null,
     update: UpdateState = UpdateState.Idle,
+    lock: AppLock? = null,
 ) {
     var ask by rememberSaveable { mutableStateOf<Ask?>(null) }
     val save = rememberLauncherForActivityResult(CreateDocument("application/json")) { it?.let(actions.backup) }
     val load = rememberLauncherForActivityResult(OpenDocument()) { it?.let(actions.restore) }
 
-    Page("Settings", onBack) {
-        Group("Freezing") {
+    CorePage("Settings", onBack) { padding -> PageColumn(padding) {
+        SettingsGroup("Freezing") {
             ActionRow(Icons.Rounded.Key, "Access", 0, 3, subtitle = state.access?.mode?.label ?: "Not set up", onClick = actions.access)
             ActionRow(
                 Icons.Rounded.Bedtime, "Auto-freeze", 1, 3, subtitle = if (settings.autoFreeze) "When the screen turns off" else "Off",
@@ -80,13 +87,14 @@ fun SettingsScreen(
             )
         }
         AppearanceSection(theme, onTheme)
-        Group("Backup") {
+        if (lock != null) SettingsGroup("Privacy") { LockRow(lock, 0, 1, title = "App lock") }
+        SettingsGroup("Backup") {
             ActionRow(Icons.Rounded.FileUpload, "Save app list", 0, 2, subtitle = "To a file you choose") { save.launch("freezer_backup.json") }
             ActionRow(Icons.Rounded.FileDownload, "Restore app list", 1, 2, subtitle = "Adds and freezes the apps in the file") {
                 load.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }
         }
-        Group("Reset") {
+        SettingsGroup("Reset") {
             ActionRow(Icons.Rounded.WbSunny, "Defrost all apps", 0, 3) { ask = Ask.Defrost }
             ActionRow(Icons.Rounded.RemoveCircleOutline, "Remove all from Freezer", 1, 3) { ask = Ask.Remove }
             ActionRow(
@@ -94,15 +102,16 @@ fun SettingsScreen(
                 leading = { Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error) },
             ) { ask = Ask.Uninstall }
         }
-        Group("About") {
-            val count = if (updater != null) 2 else 1
+        SettingsGroup("About") {
+            val count = if (updater != null) 3 else 2
             ActionRow(Icons.AutoMirrored.Rounded.HelpOutline, "Help", 0, count, subtitle = "How freezing works", onClick = actions.help)
-            if (updater != null) UpdateRow(updater, update, BuildConfig.VERSION_NAME, 1, count)
+            TutorialRow(1, count, actions.tour)
+            if (updater != null) UpdateRow(updater, update, BuildConfig.VERSION_NAME, 2, count)
         }
-    }
+    } }
 
     ask?.let { question ->
-        ConfirmDialog(question.title, question.text, question.yes, { ask = null }) {
+        ConfirmDialog(question.title, question.text, question.yes, { ask = null }, question.icon, question.destructive) {
             when (question) {
                 Ask.Defrost -> actions.defrostAll()
                 Ask.Remove -> actions.removeAll()

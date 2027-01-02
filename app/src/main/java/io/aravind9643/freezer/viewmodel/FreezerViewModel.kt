@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import io.aravind9643.freezer.ShortcutActivity
 import io.aravind9643.freezer.data.Settings
 import io.aravind9643.freezer.data.SettingsStore
+import io.aravind9643.freezer.data.Shared
+import io.aravind9643.core.format.countOf
 import io.aravind9643.freezer.data.readBackup
 import io.aravind9643.freezer.data.writeBackup
 import io.aravind9643.freezer.model.Access
@@ -42,6 +44,7 @@ data class FreezerState(
 class FreezerViewModel(private val app: Application) : AndroidViewModel(app) {
     private val manager = AppManager(app)
     private val store = SettingsStore.get(app)
+    private val lock = Shared.lock(app)
     private val work = Mutex()
 
     private val _state = MutableStateFlow(FreezerState())
@@ -80,7 +83,8 @@ class FreezerViewModel(private val app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val apps = manager.freezerApps()
             _state.update { it.copy(apps = apps) }
-            manager.shortcuts.updateDynamic(apps, manager::icon)
+            // With the app lock on, the launcher's shortcuts shouldn't show which apps are in here either.
+            manager.shortcuts.updateDynamic(if (lock.enabled.value) emptyList() else apps, manager::icon)
         }
     }
 
@@ -206,5 +210,5 @@ class FreezerViewModel(private val app: Application) : AndroidViewModel(app) {
     }
     // endregion
 
-    private fun apps(count: Int) = if (count == 1) "1 app" else "$count apps"
+    private fun apps(count: Int) = countOf(count, "app")
 }

@@ -8,8 +8,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import io.aravind9643.freezer.data.Settings
 import io.aravind9643.freezer.data.ShortcutTap
-import io.aravind9643.freezer.ui.components.Group
-import io.aravind9643.freezer.ui.components.Page
+import io.aravind9643.core.ui.components.SettingsGroup
+import io.aravind9643.freezer.ui.components.PageColumn
+import io.aravind9643.core.ui.components.CorePage
 import io.aravind9643.core.ui.components.ActionRow
 import io.aravind9643.core.ui.components.SwitchRow
 
@@ -20,8 +21,8 @@ fun ShortcutsScreen(
     onChange: ((Settings) -> Settings) -> Unit,
     onPinAll: (freeze: Boolean) -> Unit,
 ) {
-    Page("Home screen shortcuts", onBack) {
-        Group("When you tap an app shortcut") {
+    CorePage("Home screen shortcuts", onBack) { padding -> PageColumn(padding) {
+        SettingsGroup("When you tap an app shortcut") {
             ShortcutTap.entries.forEachIndexed { index, tap ->
                 val selected = tap == settings.shortcutTap
                 ActionRow(
@@ -30,7 +31,7 @@ fun ShortcutsScreen(
                 ) { onChange { it.copy(shortcutTap = tap) } }
             }
         }
-        Group("Add to home screen") {
+        SettingsGroup("Add to home screen") {
             ActionRow(Icons.Rounded.AcUnit, "Freeze all", 0, 3) { onPinAll(true) }
             ActionRow(Icons.Rounded.WbSunny, "Defrost all", 1, 3) { onPinAll(false) }
             SwitchRow(
@@ -38,5 +39,5 @@ fun ShortcutsScreen(
                 subtitle = "For a single app, hold it in Freezer",
             ) { on -> onChange { it.copy(autoAddShortcut = on) } }
         }
-    }
+    } }
 }

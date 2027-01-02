@@ -1,0 +1,5 @@
+- Freeze rarely used apps, tap to defrost and open
+- Auto-freeze when the screen turns off
+- Shizuku, root or device owner
+- Home screen shortcuts, backup and restore
+- Themes, accents and fonts, and updates from inside the app

@@ -1,0 +1,8 @@
+Freezer puts the apps you rarely use on ice. They stay installed and keep their data, but they can't run, notify you or use battery until you open them.
+
+- Freeze one app or all of them with a tap
+- Tap a frozen app to defrost and open it
+- Auto-freeze after the screen turns off
+- Home screen shortcuts, backup and restore
+- Works through Shizuku, root or device owner
+- No ads, no tracking. It goes online only when you check for an update

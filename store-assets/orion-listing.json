@@ -1,0 +1,27 @@
+{
+  "id": "freezer",
+  "name": "Freezer",
+  "description": "Freeze apps you rarely use so they can't run in the background. Works with Shizuku, root or device owner.",
+  "icon": "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/icon.png",
+  "version": "Latest",
+  "latestVersion": "Latest",
+  "downloadUrl": "#",
+  "repoUrl": "https://github.com/aravind9643/freezer-android",
+  "githubRepo": "aravind9643/freezer-android",
+  "gitlabRepo": "",
+  "gitlabDomain": "",
+  "packageName": "io.aravind9643.freezer",
+  "category": "Utility",
+  "platform": "Android",
+  "size": "Varies",
+  "author": "aravind9643",
+  "officialSite": "",
+  "screenshots": [
+    "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+    "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+    "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+    "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+    "https://raw.githubusercontent.com/aravind9643/freezer-android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png"
+  ],
+  "releaseKeyword": "universal"
+}

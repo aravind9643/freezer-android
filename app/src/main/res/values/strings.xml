@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Freezer</string>
+    <string name="admin_description">Allow Freezer to freeze and manage your apps.</string>
+</resources>

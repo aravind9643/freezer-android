@@ -1,0 +1,58 @@
+# Gradle
+.gradle/
+.kotlin/
+**/build/
+**/captures/
+**/out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration files
+local.properties
+**/keystore.jks
+**/*.keystore
+**/*.jks
+
+# Log/temporary files
+*.log
+*.tmp
+*.temp
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/libraries
+.idea/caches
+.idea/modules.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries
+.idea/httpRequests
+.idea/markdown-navigator*
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Android
+*.apk
+*.ap_ 
+*.aab
+*.apks
+
+# NDK / CMake
+.externalNativeBuild/
+.cxx/
+
+# Misc
+*.orig
+*.rej
+
+# Signing secrets
+keystore.properties

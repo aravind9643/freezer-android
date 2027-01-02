@@ -18,6 +18,7 @@ The apps in the screenshots are made up.
 
 ## Features
 
+- **A short tour**: the first start shows how Freezer works, with an app you can freeze and defrost right there, and leads into setting up access. **Settings > Show the tour again** replays it
 - **Freeze and defrost**: one app at a time, or everything with one tap
 - **Tap to open**: a frozen app is defrosted and opened in one step
 - **Auto-freeze**: apps freeze again after the screen turns off, with a delay you choose
@@ -27,6 +28,7 @@ The apps in the screenshots are made up.
 - **Home screen shortcuts**: for single apps, "Freeze all" and "Defrost all", with optional double-tap actions
 - **Safer with system apps**: marks the ones your phone is likely to need and asks before freezing them
 - **Backup and restore**: save your app list to a file
+- **App lock** (optional): fingerprint, face or screen lock before Freezer opens. While it's on, launcher shortcuts and the recent apps screen don't show which apps are frozen
 - **Material 3 Expressive**: the same look as my other apps through [android-core](https://github.com/aravind9643/android-core), with light, dark and black themes, accents, palettes, fonts, wallpaper colors on Android 12+, reduce motion, a themed icon, and layouts for phones and tablets
 - **Updates in the app**: **Settings > Updates** checks this repository's releases and installs the APK for your phone's processor
 
@@ -65,11 +67,31 @@ Allow Freezer when your root manager asks.
 
 | Layer | Technology |
 | :--- | :--- |
-| UI | Jetpack Compose (BOM `2026.12.00`), Material 3 Expressive (`1.5.0`), Navigation Compose, [android-core](https://github.com/aravind9643/android-core) `1.0.0` (theme, components, motion, updater) |
+| UI | Jetpack Compose (BOM `2026.12.00`), Material 3 Expressive (`1.5.0`), Navigation Compose, [android-core](https://github.com/aravind9643/android-core) `1.1.0` (theme, components, motion, intro, app lock, formatting, updater) |
 | Architecture | ViewModel, Kotlin Coroutines and StateFlow |
 | Freezing | `DevicePolicyManager`, root shell, Shizuku `13.1.5` |
 | Tests | JUnit, Robolectric, Roborazzi |
-| Build | AGP `9.5.3`, Kotlin `2.5.0`, Gradle `9.9.4`, `compileSdk 37.2`, `targetSdk 37`, R8 |
+| Build | android-core's `io.aravind9643.android-app` Gradle plugin and `core` version catalog (AGP `9.5.3`, Kotlin `2.5.0`, `compileSdk 37.2`, `targetSdk 36`, R8), Gradle `9.9.4` |
+
+## Project structure
+
+The code follows [android-core's app structure](https://github.com/aravind9643/android-core#app-structure), shared by all my apps:
+
+```
+io.aravind9643.freezer/
+  FreezerApplication.kt   makes the AppGraph
+  MainActivity.kt         theme, app lock, AppRoot
+  ShortcutActivity.kt     runs home screen shortcuts
+  admin/                  the device-owner receiver
+  app/                    AppGraph, AppRoot (navigation and the tour), FreezerViewModel
+  data/                   model/, prefs/, local/ (backups), repository/ (AppManager: freezing, access, app lists)
+  feature/                home, add, access, autofreeze, shortcuts, settings, help, intro
+  ui/components/          AppTile, FrostIcon, PageColumn
+  service/                auto-freeze service, boot receiver, notification listener
+  util/                   Shizuku, shell, shortcuts, package names, system settings
+```
+
+`ShortcutActivity`, `admin.FreezerDeviceAdminReceiver` and `service.FreezerNotificationListener` keep their names: Android stores them in pinned shortcuts, the device-owner setting and notification access.
 
 ## Building
 
@@ -79,7 +101,7 @@ You need JDK 21 or newer and the Android 37.2 SDK platform.
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-APKs land in `app/build/outputs/apk` as `Freezer-<version>-<architecture>.apk`, with `-debug` at the end for debug builds. The architecture is `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`, or `universal` for all of them.
+APKs land in `app/build/outputs/apk` as `Freezer-<version>-<architecture>.apk`, for release builds. The architecture is `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`, or `universal` for all of them.
 
 ### Signing a release
 

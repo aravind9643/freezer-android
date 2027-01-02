@@ -14,8 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "io.aravind9643.freezer"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     dependenciesInfo { includeInApk = false }

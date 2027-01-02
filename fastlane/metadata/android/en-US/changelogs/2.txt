@@ -1,0 +1,3 @@
+- A short tour with a live demo, and help setting up access
+- Optional app lock that also hides your frozen apps from shortcuts and recents
+- Frost animations, clearer notices and an update card on the home screen

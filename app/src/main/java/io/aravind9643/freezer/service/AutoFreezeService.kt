@@ -22,8 +22,8 @@ import io.aravind9643.core.ui.notify.ensureChannel
 import io.aravind9643.freezer.MainActivity
 import io.aravind9643.freezer.R
 import io.aravind9643.freezer.ShortcutActivity
-import io.aravind9643.freezer.data.SettingsStore
-import io.aravind9643.freezer.utils.AppManager
+import io.aravind9643.freezer.data.prefs.SettingsStore
+import io.aravind9643.freezer.data.repository.AppManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

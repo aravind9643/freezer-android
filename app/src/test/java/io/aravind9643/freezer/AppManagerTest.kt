@@ -6,8 +6,8 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import io.aravind9643.freezer.admin.FreezerDeviceAdminReceiver
-import io.aravind9643.freezer.data.SettingsStore
-import io.aravind9643.freezer.utils.AppManager
+import io.aravind9643.freezer.data.prefs.SettingsStore
+import io.aravind9643.freezer.data.repository.AppManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -3,7 +3,10 @@ package io.aravind9643.freezer.service
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
-/** Knows which apps are showing a notification, so auto-freeze can leave them alone. */
+/**
+ * Knows which apps are showing a notification, so auto-freeze can leave them alone.
+ * Android remembers notification access by this class name, so it keeps it.
+ */
 class FreezerNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() = update()
     override fun onListenerDisconnected() { packages = emptySet() }

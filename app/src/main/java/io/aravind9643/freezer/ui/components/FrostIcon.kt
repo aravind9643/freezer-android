@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.aravind9643.core.ui.components.AppIcon
 import io.aravind9643.core.ui.theme.LocalReduceMotion
-import io.aravind9643.freezer.model.AppInfo
+import io.aravind9643.freezer.data.model.AppInfo
 
 /** Greys content out by [amount], 0 for none and 1 for fully frozen. */
 fun Modifier.frost(amount: Float): Modifier = if (amount <= 0f) this else drawWithContent {

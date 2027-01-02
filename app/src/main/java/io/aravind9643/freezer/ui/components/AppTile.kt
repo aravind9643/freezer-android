@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.aravind9643.core.ui.intro.Emblem
 import io.aravind9643.core.ui.motion.Appear
-import io.aravind9643.freezer.model.AppInfo
+import io.aravind9643.freezer.data.model.AppInfo
 
 /** An app in Freezer: its icon, frosted with a snowflake while frozen. Tap opens it, a long press offers more. */
 @Composable

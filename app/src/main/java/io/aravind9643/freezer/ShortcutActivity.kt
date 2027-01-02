@@ -4,10 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
-import io.aravind9643.freezer.data.SettingsStore
-import io.aravind9643.freezer.data.ShortcutTap
+import io.aravind9643.freezer.data.model.ShortcutTap
+import io.aravind9643.freezer.data.prefs.SettingsStore
+import io.aravind9643.freezer.data.repository.AppManager
 import io.aravind9643.freezer.service.AutoFreezeService
-import io.aravind9643.freezer.utils.AppManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -16,7 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Runs home screen shortcuts without showing anything. */
+/** Runs home screen shortcuts without showing anything. Pinned shortcuts name this class, so it stays where it is. */
 class ShortcutActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

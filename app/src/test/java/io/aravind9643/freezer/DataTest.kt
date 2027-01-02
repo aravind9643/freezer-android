@@ -1,17 +1,17 @@
 package io.aravind9643.freezer
 
 import android.content.Context
-import io.aravind9643.freezer.data.SettingsStore
-import io.aravind9643.freezer.data.ShortcutTap
-import io.aravind9643.freezer.data.isCritical
-import io.aravind9643.freezer.data.isPackageName
-import io.aravind9643.freezer.data.readBackup
-import io.aravind9643.freezer.data.writeBackup
-import io.aravind9643.freezer.model.Access
-import io.aravind9643.freezer.model.AccessMode
 import io.aravind9643.core.ui.theme.ThemeMode
 import io.aravind9643.core.ui.theme.ThemeSettings
 import io.aravind9643.core.ui.theme.ThemeStore
+import io.aravind9643.freezer.data.local.readBackup
+import io.aravind9643.freezer.data.local.writeBackup
+import io.aravind9643.freezer.data.model.Access
+import io.aravind9643.freezer.data.model.AccessMode
+import io.aravind9643.freezer.data.model.ShortcutTap
+import io.aravind9643.freezer.data.prefs.SettingsStore
+import io.aravind9643.freezer.util.isCritical
+import io.aravind9643.freezer.util.isPackageName
 import org.json.JSONException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

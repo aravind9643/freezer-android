@@ -21,15 +21,15 @@ import io.aravind9643.core.lock.LockScreen
 import io.aravind9643.core.ui.notify.canPostNotifications
 import io.aravind9643.core.ui.theme.CoreTheme
 import io.aravind9643.core.ui.theme.isDark
-import io.aravind9643.freezer.data.Shared
+import io.aravind9643.freezer.app.AppRoot
+import io.aravind9643.freezer.app.FreezerViewModel
+import io.aravind9643.freezer.app.graph
 import io.aravind9643.freezer.service.AutoFreezeService
-import io.aravind9643.freezer.ui.FreezerApp
-import io.aravind9643.freezer.viewmodel.FreezerViewModel
 
 /** A FragmentActivity, because the app lock's prompt needs one. */
 class MainActivity : FragmentActivity() {
     private val viewModel: FreezerViewModel by viewModels()
-    private val lock by lazy { Shared.lock(this) }
+    private val lock by lazy { this.graph.lock }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,7 +38,7 @@ class MainActivity : FragmentActivity() {
         AutoFreezeService.sync(this)
 
         setContent {
-            val themeStore = remember { Shared.theme(applicationContext) }
+            val themeStore = remember { applicationContext.graph.theme }
             val theme by themeStore.settings.collectAsStateWithLifecycle()
             val locking by lock.enabled.collectAsStateWithLifecycle()
             val locked by lock.isLocked.collectAsStateWithLifecycle()
@@ -56,7 +56,7 @@ class MainActivity : FragmentActivity() {
             }
             CoreTheme(theme, dark) {
                 if (locked) LockScreen(onUnlock = lock::unlock, message = "Unlock to see your frozen apps")
-                else FreezerApp(viewModel, themeStore, Shared.updater(applicationContext), lock, onWelcomeDone = ::askForNotifications)
+                else AppRoot(viewModel, themeStore, applicationContext.graph.updater, lock, onWelcomeDone = ::askForNotifications)
             }
         }
     }

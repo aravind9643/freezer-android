@@ -1,13 +1,16 @@
 package io.aravind9643.freezer
 
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasText
+import io.aravind9643.freezer.service.AutoFreezeService
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -16,9 +19,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import android.content.Intent
-import android.content.pm.ServiceInfo
-import io.aravind9643.freezer.service.AutoFreezeService
 
 /** Walks the real activity from first launch to the settings. */
 @RunWith(RobolectricTestRunner::class)

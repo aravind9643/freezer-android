@@ -15,5 +15,4 @@ data class Settings(
     val skipForeground: Boolean = false,
     val autoAddShortcut: Boolean = false,
     val shortcutTap: ShortcutTap = ShortcutTap.Open,
-    val firstLaunch: Boolean = true,
 )

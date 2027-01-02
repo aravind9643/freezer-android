@@ -56,7 +56,7 @@ class MainActivity : FragmentActivity() {
             }
             CoreTheme(theme, dark) {
                 if (locked) LockScreen(onUnlock = lock::unlock, message = "Unlock to see your frozen apps")
-                else AppRoot(viewModel, themeStore, applicationContext.graph.updater, lock, onWelcomeDone = ::askForNotifications)
+                else AppRoot(viewModel, themeStore, applicationContext.graph.updater, lock, graph.intro, onIntroDone = ::askForNotifications)
             }
         }
     }

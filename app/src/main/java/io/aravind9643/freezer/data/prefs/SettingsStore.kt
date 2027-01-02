@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Keeps the first builds' file and keys, so updating the app loses nothing. */
+/**
+ * Keeps the first builds' file (freezer_prefs) and keys, so updating the app loses nothing. The old-style names are stored
+ * on people's phones, so they stay. is_first_launch is no longer used: android-core's IntroStore decides about the tour.
+ */
 class SettingsStore private constructor(private val prefs: SharedPreferences) {
     private val state = MutableStateFlow(read())
     val settings: StateFlow<Settings> = state.asStateFlow()
@@ -32,7 +35,6 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
             putBoolean("except_foreground", next.skipForeground)
             putBoolean("auto_add_shortcut", next.autoAddShortcut)
             putString("double_click_shortcut", next.shortcutTap.stored)
-            putBoolean("is_first_launch", next.firstLaunch)
         }
         state.value = next
     }
@@ -49,7 +51,6 @@ class SettingsStore private constructor(private val prefs: SharedPreferences) {
             skipForeground = prefs.getBoolean("except_foreground", false),
             autoAddShortcut = prefs.getBoolean("auto_add_shortcut", false),
             shortcutTap = ShortcutTap.entries.find { it.stored == tap } ?: base.shortcutTap,
-            firstLaunch = prefs.getBoolean("is_first_launch", true),
         )
     }
 

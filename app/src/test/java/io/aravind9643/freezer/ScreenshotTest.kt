@@ -6,15 +6,15 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -38,11 +38,14 @@ import io.aravind9643.freezer.feature.home.components.AppSheetContent
 import io.aravind9643.freezer.feature.settings.SettingsActions
 import io.aravind9643.freezer.feature.settings.SettingsScreen
 import io.aravind9643.freezer.feature.shortcuts.ShortcutsScreen
-import io.aravind9643.freezer.feature.welcome.WelcomeScreen
+import io.aravind9643.freezer.feature.intro.IntroScreen
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -66,26 +69,31 @@ class ScreenshotTest {
 
     private fun id(name: String) = "app.sample." + name.lowercase().replace(" ", "")
 
-    private val icons = object : IconSource {
-        private val drawn = names.associate { (name, color) -> id(name) to draw(name, color.toInt()) }
-        override fun cached(packageName: String) = drawn[packageName] ?: draw(packageName.substringAfterLast('.').uppercase(), 0xFF607D8B.toInt())
-        override suspend fun load(packageName: String) = cached(packageName)
+    /** Installs the made-up apps with drawn icons, so android-core's AppIcon finds them like real ones. */
+    @Before fun installApps() {
+        val context = RuntimeEnvironment.getApplication()
+        val packages = shadowOf(context.packageManager)
+        (names + ("System UI" to 0xFF607D8BL) + ("Radio" to 0xFF607D8BL)).forEach { (name, color) ->
+            val id = if (name == "System UI") "com.android.systemui" else if (name == "Radio") "app.sample.radio" else id(name)
+            packages.installPackage(PackageInfo().apply { packageName = id; applicationInfo = ApplicationInfo().apply { packageName = id } })
+            packages.setApplicationIcon(id, BitmapDrawable(context.resources, draw(name, color.toInt())))
+        }
     }
 
-    private fun draw(name: String, color: Int): ImageBitmap {
+    private fun draw(name: String, color: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         canvas.drawRoundRect(RectF(0f, 0f, 192f, 192f), 56f, 56f, paint)
         paint.apply { this.color = Color.WHITE; textSize = 112f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         canvas.drawText(name.take(1), 96f, 96f - (paint.ascent() + paint.descent()) / 2, paint)
-        return bitmap.asImageBitmap()
+        return bitmap
     }
 
     private fun shot(name: String, dark: Boolean = false, act: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.setContent {
             CoreTheme(ThemeSettings(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT)) {
-                CompositionLocalProvider(LocalIcons provides icons) { Surface(content = content) }
+                Surface(content = content)
             }
         }
         act()
@@ -116,7 +124,8 @@ class ScreenshotTest {
     @Test fun shortcuts() = shot("x-shortcuts") { ShortcutsScreen(Settings(), {}, {}, {}) }
     @Test fun settingsDark() = shot("x-settings-dark", dark = true) { SettingsScreen(ready, Settings(), {}, SettingsActions()) }
     @Test fun help() = shot("x-help") { HelpScreen {} }
-    @Test fun welcome() = shot("0-welcome") { WelcomeScreen {} }
+    @Test fun intro() = shot("0-intro") { IntroScreen(null, {}, {}) }
+    @Test fun introDemo() = shot("0-intro-demo", act = { compose.onNodeWithText("Try me").performClick() }) { IntroScreen(null, {}, {}) }
 
     @Test fun sheet() = shot("x-sheet") {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {

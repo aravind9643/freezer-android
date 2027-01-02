@@ -30,6 +30,7 @@ class AppFlowTest {
     private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), 10_000)
 
     @Test fun `first launch leads home, to access and through settings`() {
+        waitFor("Put apps on ice")
         compose.onNodeWithText("Skip").performClick()
         waitFor("Nothing in Freezer yet")
         compose.onNodeWithText("Set up access").performClick()
@@ -50,7 +51,12 @@ class AppFlowTest {
         }
         waitFor("Save app list")
         compose.onNodeWithText("Reduce motion").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("App lock").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Updates").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Show the tour again").performScrollTo().performClick()
+        waitFor("Put apps on ice")
+        compose.onNodeWithText("Skip").performClick()
+        waitFor("Save app list")
         compose.onNodeWithText("Uninstall Freezer").performScrollTo().performClick()
         compose.onNodeWithText("Uninstall Freezer?").assertIsDisplayed()
     }

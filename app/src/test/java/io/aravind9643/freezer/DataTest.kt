@@ -50,14 +50,13 @@ class DataTest {
 
     @Test fun `older settings carry over`() {
         prefs.edit().putString("auto_freeze_when", "Screen Off").putLong("delay", 60_000).putString("theme", "Dark")
-            .putString("double_click_shortcut", "Click to freeze, Double click to open").putBoolean("is_first_launch", false)
+            .putString("double_click_shortcut", "Click to freeze, Double click to open")
             .putStringSet("frozen_packages", setOf("com.a")).commit()
         val store = SettingsStore.fresh(context)
         with(store.settings.value) {
             assertTrue(autoFreeze)
             assertEquals(60_000, delayMs)
             assertEquals(ShortcutTap.FreezeThenOpen, shortcutTap)
-            assertFalse(firstLaunch)
         }
         assertEquals(setOf("com.a"), store.packages)
         assertEquals(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = true), store.oldTheme())
